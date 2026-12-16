@@ -1,0 +1,258 @@
+<template>
+    <header>
+      <a href="./" class="brand" title="返回 Motion Lab">
+        <svg
+          width="32"
+          height="28"
+          viewBox="0 0 32 28"
+          fill="none"
+          stroke="currentColor"
+          stroke-width="3.8"
+        >
+          <path d="M2 24 12 5l6 12M13 24 23 5l7 18" /></svg
+        >Motion Lab
+      </a>
+      <nav>
+        <button id="browse" class="on">动作浏览</button
+        ><button id="live">实时移动</button><button id="swim">游泳</button
+        ><button id="bench">输入回放</button> <button id="demo">掩体演示</button
+        ><button id="debug">MM 调试</button>
+      </nav>
+      <div class="fps">
+        <i></i><span id="fps">加载中</span>　·　<span>WEBGL 2</span>
+      </div>
+    </header>
+    <main>
+      <aside id="library">
+        <h3>动作库 <small id="count"></small></h3>
+        <div class="filter">
+          <input
+            id="find"
+            placeholder="搜索名称或编号…"
+            autocomplete="off"
+          /><select id="cat">
+            <option value="">全部分类</option>
+            <option value="★">精选样本</option>
+            <option value="travMM">跳跃与翻越 · MM</option><option value="pickMM">拾取 · 原作绑定</option><option value="combat">战斗库 · 实时动作</option><option value="melee">近战库 · 连段</option><option value="dodge">闪避库 · 全部</option><option value="poses">姿态库 · 站姿与分层</option>
+            <option value="swim">游泳库 · 全部</option>
+            <option value="水面">游泳库 · 水面</option>
+            <option value="潜水">游泳库 · 潜水</option>
+            <option value="出入水与交互">游泳库 · 出入水与交互</option>
+            <option value="其他与局部">游泳库 · 其他与局部</option>
+          </select>
+          <select id="family" aria-label="原始动作集">
+            <option value="">全部原始 MM 动作集</option>
+            <option value="-">未匹配到动作集</option>
+          </select>
+          <select id="region" aria-label="骨骼覆盖">
+            <option value="">全部骨骼覆盖</option>
+            <option value="Body">含全身主链</option>
+            <option value="Hands">双手指轨道</option>
+            <option value="Upper">上身 · 无腿部主链</option>
+            <option value="Partial">部分腿部轨道</option>
+            <option value="Local">其他局部轨道</option>
+          </select>
+          <div class="pair">
+            <select id="actor" aria-label="角色">
+              <option value="">全部角色</option></select
+            ><select id="layer" aria-label="轨道标记">
+              <option value="">轨道标记</option>
+            </select>
+          </div>
+        </div>
+        <div id="items"></div>
+        <div id="pages">
+          <button id="before">‹</button><span id="page"></span
+          ><button id="after">›</button>
+        </div>
+      </aside>
+      <aside id="timeline" hidden>
+        <h3>帧记录 <small id="frameNo"></small></h3>
+        <div id="trackbox">
+          <canvas id="history" width="600" height="110"></canvas>
+          <input
+            id="scrub"
+            type="range"
+            min="0"
+            max="0"
+            value="0"
+            aria-label="调试帧"
+          />
+          <div class="key">● 速度　<span>▏切换</span>　<em>▏异常疑点</em></div>
+          <div class="tools">
+            <button id="backFrame">−1 帧</button
+            ><button id="stepFrame">+1 帧</button
+            ><button id="latest">最新</button>
+          </div>
+          <div class="tools">
+            <button id="switchEvent">下一切换</button
+            ><button id="issue">下一疑点</button>
+          </div>
+        </div>
+        <div id="diagnostics"></div>
+        <div class="block">
+          <h4>候选排名 <span>TOP 5</span></h4>
+          <div id="why"></div>
+          <div id="ranking"></div>
+        </div>
+      </aside>
+      <section>
+        <div id="view">
+          <div id="hud">
+            <div id="badge">V3　/　30 Hz</div>
+            <strong id="title">载入角色…</strong>
+            <div id="info"></div>
+          </div>
+          <div id="actions">
+            <button id="rig">骨骼</button
+            ><button id="trail" class="on">轨迹</button
+            ><button id="home">复位</button>
+          </div>
+          <div id="load">正在读取骨架和动画索引…</div>
+          <div id="hint">拖动旋转视角　·　滚轮缩放　·　空格播放</div>
+        </div>
+        <footer>
+          <div class="line">
+            <button id="prev" title="上一帧">◀</button
+            ><button id="play">暂停</button
+            ><button id="next" title="下一帧">▶</button><samp id="time"></samp>
+            <select id="rate">
+              <option value=".25">0.25×</option>
+              <option value=".5">0.5×</option>
+              <option value="1" selected>1.0×</option>
+              <option value="1.5">1.5×</option>
+            </select>
+            <label><input type="checkbox" id="loop" checked />循环</label
+            ><label
+              ><input type="checkbox" id="root" checked />Root Motion</label
+            >
+          </div>
+          <div id="plot">
+            <canvas id="graph"></canvas
+            ><input
+              type="range"
+              id="seek"
+              min="0"
+              max="100"
+              step=".01"
+              value="0"
+            />
+          </div>
+          <div class="legend">
+            <span>● 根速度</span><span>● 角速度</span
+            ><span id="duration"></span>
+          </div>
+        </footer>
+      </section>
+      <aside id="inspector">
+        <h3>运行数据 <small id="state"></small></h3>
+        <div class="metrics">
+          <div>平移速度<b id="speed">0</b>cm/s</div>
+          <div>偏航角<b id="yaw">0°</b>Yaw</div>
+        </div>
+        <div class="block">
+          <h4>混合栈 <span id="depth"></span></h4>
+          <div id="layers"></div>
+          <div id="posePanel">
+<div class="pair"><button id="battle">B 战斗姿态</button><button id="dodge">V 闪避</button></div>
+<div class="pair"><button id="melee">F 近战 / 接续</button><span id="aoReadout">AO · 右键拖动</span></div>
+<div class="pair"><select id="aimStyle" aria-label="右键瞄准姿态"><option value="0">右键 · 手枪 AO</option><option value="1">右键 · 长枪 AO</option><option value="2">右键 · 弓 AO</option><option value="-1">右键 · 仅靶向</option></select></div>
+            <div class="pair">
+              <select id="stance" aria-label="站立姿态"></select
+              ><select id="gestureChoice" aria-label="上身动作">
+                <option value="0">轮播上身动作</option>
+              </select>
+            </div>
+            <button id="posePlay">播放上身动作 · G</button>
+          </div>
+          <div id="swimData" hidden></div>
+          <label
+            ><input id="gesture" type="checkbox" checked />手指与上身分层 ·
+            移动或待机按 G</label
+          >
+          <label
+            ><input type="checkbox" id="autoIdle" checked />静止 5
+            秒后自动播放</label
+          >
+          <label class="slider"
+            >手臂覆盖 <output id="armVal">100%</output
+            ><input type="range" min="0" max="100" value="100" id="armMix"
+          /></label>
+          <label class="slider"
+            >躯干叠加 <output id="addVal">100%</output
+            ><input type="range" min="0" max="100" value="100" id="addMix"
+          /></label>
+          <div id="overlays"></div>
+          <div id="transitionInfo"></div>
+          <select id="method" aria-label="混合方式">
+            <option value="custom">Custom Blend Stack · 加速衰减</option>
+            <option value="crossfade">Crossfade · 双片段</option>
+            <option value="stack">Blend Stack · 线性叠加</option>
+            <option value="inertial">Inertialization · 惯性化</option>
+          </select>
+          <label><input type="checkbox" id="useProfiles" checked /> 使用解包配置 · 预测与双时长混合</label><div id="profileInfo"></div><div id="blendinfo"></div>
+          <label class="slider"
+            >备用过渡时长 <output id="blendval">190 ms</output
+            ><input type="range" id="blend" min="50" max="500" value="190"
+          /></label>
+          <button id="layerDemo">AO 与打断回放 · 10 秒</button><button id="aimDemo">靶向换向回放 · 10 秒</button>
+          <button id="axialDemo">轴向转弯回放 · 10 秒</button>
+          <button id="stress">快速换向对比 · 5 秒</button>
+          <div id="stats"></div>
+        </div>
+        <div class="block">
+          <h4>匹配代价 <span id="dims"></span></h4>
+          <div id="cost"></div>
+          <button id="scoreDemo">Turn / Circle 评分对照 · 5 秒</button>
+          <label><input type="checkbox" id="extras" />实验步相和折返罚分</label>
+          <div
+            id="turnScores"
+            style="font-size: 12px; line-height: 1.6; overflow-wrap: anywhere"
+          ></div>
+          <div id="weights"></div>
+          <div id="candidates"></div>
+          <button id="export" hidden>导出本次回放 CSV</button>
+        </div>
+        <div class="block">
+          <h4>足部接触 <span id="locks"></span></h4>
+          <label
+            ><input type="checkbox" id="ik" checked />动态脚锁与地形 IK</label
+          >
+          <label
+            ><input type="checkbox" id="warp" checked />步幅与朝向修正</label
+          >
+          <div id="ikdata"></div>
+<h3>环境交互 · Motion Matching</h3>
+<div id="interactionInfo"></div>
+<div class="tools"><button id="jumpTest">空地跳跃</button><button id="pickTest">放置物品</button></div>
+<div class="pair"><select id="itemH" aria-label="物品高度"><option value="0">地面</option><option value=".35">35 cm</option><option value=".4">40 cm</option><option value=".45">45 cm</option><option value=".8" selected>80 cm</option><option value=".9">90 cm</option><option value="1">100 cm</option><option value="1.1">110 cm</option><option value="1.15">115 cm</option><option value="1.6">160 cm</option></select><select id="itemD" aria-label="物品距离"><option value=".74">标准距离</option><option value=".5">近距离</option><option value=".95">远距离</option></select></div>
+<label>物品方向 <output id="bearing">45°</output><input id="itemYaw" type="range" min="-180" max="180" step="1" value="45"></label>
+<select aria-label="拾取情绪" id="pickupMode"><option value="-1">拾取状态 · 自动</option><option value="0">放松</option><option value="2">警觉 2</option><option value="3">紧张 3</option><option value="4">警觉 4</option></select>
+<button id="takeItem">E 拾取物品</button>
+<div class="pair"><button id="gotoSupply">下一件物品</button><button id="resetSupply">重置拾取场</button></div>
+          <div class="tools">
+            <button id="lowWall">低墙翻越</button
+            ><button id="highWall">高墙攀爬</button>
+          </div>
+          <div class="tools">
+            <button id="stairs">台阶测试</button
+            ><button id="ramp">斜坡测试</button>
+          </div>
+          <p>
+            浏览模式使用源轨道。实时移动采用实验性预测、选库与混合。权重滑杆按解包参数推导的倍率缩放。转弯候选显示各类最低代价，数值越低越优。
+          </p>
+        </div>
+        <div class="block">
+          <h4>骨骼采样</h4>
+          <select id="bone"></select>
+          <p id="values"></p>
+        </div>
+      </aside>
+      <aside id="features" hidden>
+        <h3>通道代价 <small>加权平方差</small></h3>
+        <div id="selectedName"></div>
+        <div id="channels"></div>
+      </aside>
+    </main>
+
+  </template>

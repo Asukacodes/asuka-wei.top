@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' blob: 'wasm-unsafe-eval'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self' blob:; worker-src 'self' blob:; base-uri 'none'; form-action 'none'">
+<title>Motion Lab · Asuka Wei</title>
+<meta name="description" content="交互式角色动画实验室。预览步态，逐帧查看动作，或在本机打开你的动画库。">
+<link rel="stylesheet" href="./studio.css" id="landingStyle">
+</head><body>
+<div id="landing">
+<header><a href="/" class="signature"><svg viewBox="0 0 32 28" width="28" fill="none" stroke="currentColor" stroke-linejoin="round" stroke-width="3.5"><path d="M2 24 12 5l6 12M13 24 23 5l7 18"/></svg>Asuka<span>_</span>Wei</a>
+<nav><a href="/">个人主页</a><button id="help">使用说明</button></nav></header>
+<main>
+<section class="intro"><div class="overline"><span></span> ANIMATION SYSTEMS　/　01</div>
+<h1>MOTION <br>LAB<span>_</span></h1>
+<p>角色动画实验室 · 实时步态预览<br>在线体验动作匹配，或加载完整的 11,188 条动画。</p>
+<div class="launch"><button class="primary" id="online">▶ 在线体验 · 106 MB</button><button class="primary" id="open"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"><path d="M3 18V5a1 1 0 0 1 1-1h6l2 3h8v3M3 19l3-9h16l-3 9z"/></svg>打开本地动作库</button></div>
+<input id="file" type="file" accept=".motionlab" hidden>
+<div class="privacy"><svg width="14" height="16" viewBox="0 0 16 18" fill="none" stroke="currentColor" stroke-width="1.4"><rect x="2.5" y="7" width="11" height="9" rx="2"/><path d="M5 7V5a3 3 0 0 1 6 0v2"/></svg>本地文件仅在浏览器读取，不会上传</div>
+<div class="downloads"><a href="https://github.com/Asukacodes/asuka-wei.top/releases/download/motion-lab-v1/MotionLab-Library.zip">↓ 完整模型与动画 · 1.71 GB</a><a download href="./MotionSource.zip">↓ 编辑工具与源码</a><a download href="./MotionFigure.glb">↓ 预览人偶 GLB</a></div>
+<div id="status" role="status"></div></section>
+<div class="stage"><canvas id="figure" aria-label="可旋转的三维步态预览"></canvas><div id="viewControls"><button id="rotate" title="重置视角" aria-label="重置视角"><svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="1.7" stroke-linecap="round"><path d="M4 10a8 8 0 1 1 1 7M4 4v6h6"/></svg></button></div></div>
+</main>
+<div class="dock">
+<div class="switch"><button data-mode="walk">行走</button><button data-mode="run" aria-pressed="true">跑步</button><button data-mode="jump">跳跃</button></div>
+<div class="transport"><button id="playDemo" aria-label="暂停"></button><input aria-label="预览时间轴" type="range" min="0" max="119" value="0" id="scrub"><output id="frame">001 / 120</output></div>
+<button id="speed" title="切换播放速度">1×</button>
+</div>
+<footer><span>ASUKA WEI　/　MOTION LAB</span><span>拖动模型旋转视角</span></footer>
+<dialog><form method="dialog"><button aria-label="关闭">×</button></form><h2>使用 Motion Lab</h2><p>选择行走、跑步或跳跃。拖动模型旋转视角，拖动时间轴逐帧查看，点倍速切换播放速度。</p><h3>下载与修改</h3><p>下载完整库并解压得到 .motionlab 文件。编辑工具包含 GLB 导出脚本，可按动画编号导出模型、贴图和动画，在 Blender 中修改。预览人偶单独提供三套动作。</p><h3>打开完整工作区</h3><p>在线体验提供 655 条动作。浏览全部动画时，在电脑上选择配套的 <b>.motionlab</b> 文件，也可以直接拖入页面。需要支持 WebGL 2 的浏览器。模型和动作只在本机加载，刷新后需要重新选择。</p><p>进入后用 WASD 移动，空格跳跃或翻越，C 切换蹲姿，E 拾取。左上角可返回预览。</p></dialog>
+</div><script type="module" src="./studio.js"></script></body></html>
